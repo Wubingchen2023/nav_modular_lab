@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contracts/wifi-imu-positioning.schema.json",
+  "title": "Wi-Fi + IMU Positioning Request",
+  "type": "object",
+  "required": ["floorId", "wifiScan"],
+  "properties": {
+    "floorId": { "type": "string", "examples": ["tku-tamsui-main"] },
+    "wifiScan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["bssid", "rssi"],
+        "properties": {
+          "bssid": { "type": "string" },
+          "rssi": { "type": "number", "minimum": -120, "maximum": 0 }
+        }
+      }
+    },
+    "imu": {
+      "type": "object",
+      "properties": {
+        "steps": { "type": "number", "minimum": 0 },
+        "headingDeg": { "type": "number", "minimum": 0, "maximum": 360 },
+        "stepLengthMeters": { "type": "number", "minimum": 0.1, "maximum": 1.5 }
+      }
+    },
+    "previousPosition": {
+      "type": "object",
+      "properties": {
+        "floorId": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      }
+    },
+    "landmarkFix": {
+      "type": "object",
+      "description": "Optional QR-code or manually confirmed landmark calibration.",
+      "properties": {
+        "floorId": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

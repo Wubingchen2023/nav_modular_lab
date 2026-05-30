@@ -1,0 +1,54 @@
+[
+  {
+    "id": "fp-library-gate",
+    "labelZh": "圖書館前方入口",
+    "floorId": "tku-tamsui-main",
+    "x": 180,
+    "y": 260,
+    "samples": {
+      "AP-TKU-01": -42,
+      "AP-TKU-02": -61,
+      "AP-TKU-03": -74,
+      "AP-TKU-04": -82
+    }
+  },
+  {
+    "id": "fp-business-building",
+    "labelZh": "商管大樓旁走道",
+    "floorId": "tku-tamsui-main",
+    "x": 420,
+    "y": 300,
+    "samples": {
+      "AP-TKU-01": -58,
+      "AP-TKU-02": -43,
+      "AP-TKU-03": -69,
+      "AP-TKU-04": -80
+    }
+  },
+  {
+    "id": "fp-student-center",
+    "labelZh": "學生中心附近",
+    "floorId": "tku-tamsui-main",
+    "x": 690,
+    "y": 480,
+    "samples": {
+      "AP-TKU-01": -77,
+      "AP-TKU-02": -57,
+      "AP-TKU-03": -45,
+      "AP-TKU-04": -71
+    }
+  },
+  {
+    "id": "fp-sports-field",
+    "labelZh": "操場入口",
+    "floorId": "tku-tamsui-main",
+    "x": 920,
+    "y": 620,
+    "samples": {
+      "AP-TKU-01": -86,
+      "AP-TKU-02": -74,
+      "AP-TKU-03": -60,
+      "AP-TKU-04": -44
+    }
+  }
+]
