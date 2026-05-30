@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { estimateByWifi, estimateByImu, estimatePosition } from '../src/index.js';
+import { estimateByWifi, estimateByImu, estimatePosition, loadFingerprints, summarizeFingerprints } from '../src/index.js';
 
 const fingerprints = [
   { id: 'a', labelZh: 'A', floorId: 'f1', x: 100, y: 100, samples: { AP1: -40, AP2: -70 } },
@@ -43,5 +43,22 @@ const corrected = estimatePosition({
 }, { fingerprints });
 assert.equal(corrected.method, 'landmark-corrected');
 assert.ok(corrected.x > 450);
+
+
+const apkFingerprints = loadFingerprints();
+const summary = summarizeFingerprints(apkFingerprints);
+assert.ok(summary.pointCount >= 70);
+assert.ok(summary.floors.some(floor => floor.floorId === 'F1_M1-F1'));
+const apkEstimate = estimatePosition({
+  floorId: 'F1_M1-F1',
+  wifiScan: [
+    { bssid: 'C0:C7:0A:56:E1:68', rssi: -38 },
+    { bssid: 'c0:c7:0a:96:e1:68', rssi: -38 },
+    { bssid: 'c0:c7:0a:96:e1:69', rssi: -39 }
+  ]
+}, { fingerprints: apkFingerprints });
+assert.equal(apkEstimate.floorId, 'F1_M1-F1');
+assert.ok(apkEstimate.confidence > 0.5);
+assert.ok(apkEstimate.diagnostics.wifi.matchedFingerprintId.includes('P001'));
 
 console.log('wifi-imu-navigation tests passed');

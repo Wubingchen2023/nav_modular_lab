@@ -29,25 +29,39 @@ export function normalizeScan(wifiScan = []) {
   const map = new Map();
   for (const item of wifiScan) {
     if (!item || typeof item.bssid !== 'string' || typeof item.rssi !== 'number') continue;
-    map.set(item.bssid, item.rssi);
+    map.set(item.bssid.trim().toLowerCase(), item.rssi);
   }
   return map;
 }
 
+function normalizeSampleKeys(samples = {}) {
+  const normalized = {};
+  for (const [key, value] of Object.entries(samples)) {
+    normalized[String(key).trim().toLowerCase()] = value;
+  }
+  return normalized;
+}
+
 function distanceBetweenScanAndFingerprint(scanMap, fingerprint, missingApPenalty) {
-  const apSet = new Set([...scanMap.keys(), ...Object.keys(fingerprint.samples ?? {})]);
-  if (apSet.size === 0) return Number.POSITIVE_INFINITY;
+  const fingerprintSamples = normalizeSampleKeys(fingerprint.samples);
+  const scanAps = [...scanMap.keys()];
+  if (scanAps.length === 0) return Number.POSITIVE_INFINITY;
 
   let sum = 0;
-  for (const ap of apSet) {
-    const scanRssi = scanMap.get(ap);
-    const fpRssi = fingerprint.samples?.[ap];
-    const diff = typeof scanRssi === 'number' && typeof fpRssi === 'number'
-      ? scanRssi - fpRssi
-      : missingApPenalty;
+  let matchedCount = 0;
+  for (const ap of scanAps) {
+    const fpRssi = fingerprintSamples[ap];
+    if (typeof fpRssi !== 'number') continue;
+    const diff = scanMap.get(ap) - fpRssi;
     sum += diff * diff;
+    matchedCount += 1;
   }
-  return Math.sqrt(sum / apSet.size);
+
+  if (matchedCount === 0) return Number.POSITIVE_INFINITY;
+
+  const rmse = Math.sqrt(sum / matchedCount);
+  const coveragePenalty = (1 - matchedCount / scanAps.length) * missingApPenalty;
+  return rmse + coveragePenalty;
 }
 
 export function estimateByWifi({ floorId, wifiScan, fingerprints = loadFingerprints(), options = {} }) {
@@ -73,7 +87,8 @@ export function estimateByWifi({ floorId, wifiScan, fingerprints = loadFingerpri
   const y = weighted.reduce((sum, fp) => sum + fp.y * fp.weight, 0) / weightSum;
 
   const bestDistance = nearest[0].distance;
-  const matchedAps = [...scanMap.keys()].filter(ap => nearest[0].samples?.[ap] !== undefined).length;
+  const nearestSamples = normalizeSampleKeys(nearest[0].samples);
+  const matchedAps = [...scanMap.keys()].filter(ap => nearestSamples[ap] !== undefined).length;
   const confidenceFromDistance = 1 / (1 + bestDistance / 16);
   const confidenceFromAps = Math.min(1, matchedAps / 3);
   const confidence = clamp(confidenceFromDistance * 0.65 + confidenceFromAps * 0.35, opts.minConfidence, 0.98);
@@ -236,6 +251,22 @@ function round1(value) {
 
 function round2(value) {
   return Math.round(value * 100) / 100;
+}
+
+export function summarizeFingerprints(fingerprints = loadFingerprints()) {
+  const floors = {};
+  for (const fp of fingerprints) {
+    floors[fp.floorId] ??= { floorId: fp.floorId, pointCount: 0, apCount: 0 };
+    floors[fp.floorId].pointCount += 1;
+    floors[fp.floorId].apCount += Object.keys(fp.samples ?? {}).length;
+  }
+  return {
+    pointCount: fingerprints.length,
+    floors: Object.values(floors).map(floor => ({
+      ...floor,
+      averageApPerPoint: floor.pointCount === 0 ? 0 : round1(floor.apCount / floor.pointCount)
+    }))
+  };
 }
 
 function round3(value) {

@@ -1,0 +1,12 @@
+{
+  "name": "nav-modular-lab-apk-integrated",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node modules/wifi-imu-navigation/test/run-tests.js",
+    "demo:wifi-imu": "node modules/wifi-imu-navigation/demo.js",
+    "convert:apk-fingerprints": "node tools/convert-apk-fingerprints.js",
+    "start": "node integration/gateway/server.js"
+  }
+}
